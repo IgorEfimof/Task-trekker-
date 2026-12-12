@@ -269,6 +269,24 @@
             transform: scale(0.92);
             box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
         }
+    
+/* VibeFeedback integration */
+.vf-launch{position:fixed;left:20px;bottom:calc(env(safe-area-inset-bottom,16px) + 25px);z-index:31;border:0;border-radius:999px;padding:13px 17px;background:var(--bg-secondary);color:var(--text-primary);box-shadow:0 6px 22px rgba(0,0,0,.14);font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;gap:8px;border:1px solid var(--border-color)}
+.vf-launch span{font-size:17px}
+.vf-overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;padding:12px}
+.vf-overlay.open{display:flex}
+.vf-panel{width:100%;max-width:440px;background:var(--bg-secondary);color:var(--text-primary);border-radius:26px;padding:20px 18px calc(env(safe-area-inset-bottom,12px) + 16px);box-shadow:0 18px 55px rgba(0,0,0,.24);max-height:88dvh;overflow:auto}
+.vf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.vf-head h2{font-size:19px;font-weight:750;margin:0}
+.vf-close{border:0;background:var(--segment-bg);color:var(--text-primary);width:34px;height:34px;border-radius:50%;font-size:19px}
+.vf-field{display:block;width:100%;border:1px solid var(--border-color);border-radius:13px;padding:12px 13px;margin:7px 0 13px;background:var(--bg-primary);color:var(--text-primary);font:14px -apple-system,BlinkMacSystemFont,sans-serif;outline:none}
+.vf-field:focus{border-color:var(--accent-color)}
+.vf-label{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em}
+.vf-send{width:100%;border:0;border-radius:14px;padding:14px;background:#087cf0;color:white;font-size:15px;font-weight:700;margin-top:3px}
+.vf-send:disabled{opacity:.55}
+.vf-note{font-size:12px;line-height:1.45;color:var(--text-secondary);margin:10px 2px 0;min-height:18px}
+@media(min-width:640px){.vf-overlay{align-items:center}}
+
     </style>
 </head>
 <body data-theme="light" class="antialiased selection:bg-blue-500/20">
@@ -469,6 +487,33 @@
     <div id="ios-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900/95 text-white text-xs font-medium shadow-xl flex items-center gap-2 opacity-0 -translate-y-8 pointer-events-none transition-all duration-300 backdrop-blur-md border border-white/10">
         <span id="toast-icon" class="text-ios-green">✓</span>
         <span id="toast-message">Задача добавлена</span>
+    </div>
+
+
+    <button class="vf-launch" id="vf-open" type="button"><span>💬</span> Обратная связь</button>
+    <div class="vf-overlay" id="vf-overlay" onclick="closeVfFeedback(event)">
+      <section class="vf-panel" role="dialog" aria-modal="true" aria-labelledby="vf-title" onclick="event.stopPropagation()">
+        <div class="vf-head"><h2 id="vf-title">Обратная связь</h2><button class="vf-close" type="button" aria-label="Закрыть" onclick="closeVfFeedback()">×</button></div>
+        <form id="vf-form">
+          <label class="vf-label" for="vf-type">Что хотите сообщить?</label>
+          <select class="vf-field" id="vf-type">
+            <option value="idea">💡 Идея или предложение</option>
+            <option value="bug">⚠️ Ошибка</option>
+            <option value="praise">❤️ Похвала</option>
+            <option value="question">❓ Вопрос</option>
+          </select>
+          <label class="vf-label" for="vf-rating">Ваша оценка</label>
+          <select class="vf-field" id="vf-rating">
+            <option value="">Не указывать</option><option value="5">😍 Отлично — 5</option><option value="4">🙂 Хорошо — 4</option><option value="3">😐 Нормально — 3</option><option value="2">😕 Не очень — 2</option><option value="1">😡 Плохо — 1</option>
+          </select>
+          <label class="vf-label" for="vf-text">Сообщение</label>
+          <textarea class="vf-field" id="vf-text" rows="4" maxlength="5000" required placeholder="Расскажите, что можно улучшить…"></textarea>
+          <label class="vf-label" for="vf-email">Email для ответа (необязательно)</label>
+          <input class="vf-field" id="vf-email" type="email" maxlength="254" placeholder="name@example.com">
+          <button class="vf-send" id="vf-send" type="submit">Отправить отзыв</button>
+          <p class="vf-note" id="vf-note" role="status">Сообщение попадёт в командный бэклог Task-trekker через VibeFeedback.</p>
+        </form>
+      </section>
     </div>
 
     <script>
@@ -916,6 +961,80 @@
                 toast.classList.add('opacity-0', '-translate-y-8');
             }, 2200);
         }
+
+
+        // ==========================================
+        // VIBEFEEDBACK — ОБРАТНАЯ СВЯЗЬ
+        // ==========================================
+        const VF_API_BASE = 'https://vibefeedback-api.rromanov2023.workers.dev';
+        const VF_PROJECT_PUBLIC_ID = 'ZmJhbLXbq180zSoeZO-Hi6Pr';
+
+        function openVfFeedback() {
+            document.getElementById('vf-overlay').classList.add('open');
+            document.getElementById('vf-text').focus();
+        }
+
+        function closeVfFeedback(event) {
+            if (event && event.target && event.target.id !== 'vf-overlay') return;
+            document.getElementById('vf-overlay').classList.remove('open');
+        }
+
+        function vfUuid() {
+            if (crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+            });
+        }
+
+        document.getElementById('vf-open').addEventListener('click', openVfFeedback);
+        document.getElementById('vf-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const text = document.getElementById('vf-text').value.trim();
+            const email = document.getElementById('vf-email').value.trim();
+            const note = document.getElementById('vf-note');
+            const button = document.getElementById('vf-send');
+            if (text.length < 3) {
+                note.textContent = 'Пожалуйста, напишите сообщение (минимум 3 символа).';
+                return;
+            }
+            button.disabled = true;
+            button.textContent = 'Отправляем…';
+            note.textContent = 'Связываемся с VibeFeedback…';
+            const ratingValue = document.getElementById('vf-rating').value;
+            const payload = {
+                project_public_id: VF_PROJECT_PUBLIC_ID,
+                type: document.getElementById('vf-type').value,
+                rating: ratingValue ? Number(ratingValue) : null,
+                text,
+                email,
+                page: location.href.slice(0, 200)
+            };
+            try {
+                const response = await fetch(VF_API_BASE + '/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Idempotency-Key': vfUuid()
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) {
+                    throw new Error(result.error || 'Не удалось отправить отзыв.');
+                }
+                note.textContent = 'Спасибо! Отзыв отправлен и появится в бэклоге VibeFeedback.';
+                document.getElementById('vf-text').value = '';
+                document.getElementById('vf-email').value = '';
+                document.getElementById('vf-rating').value = '';
+                document.getElementById('vf-type').value = 'idea';
+            } catch (error) {
+                note.textContent = 'Не удалось отправить: ' + (error.message || 'ошибка соединения') + '. Попробуйте позже.';
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Отправить отзыв';
+            }
+        });
 
         function escapeHTML(str) {
             const div = document.createElement('div');
