@@ -1,1 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Задачи — iOS Task Tracker</title>
+    
+    <!-- Tailwind CSS для адаптивной верстки и утилит -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter (максимально близок к системному шрифту Apple SF Pro) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ios: {
+                            blue: '#007AFF',
+                            green: '#34C759',
+                            orange: '#FF9500',
+                            red: '#FF3B30',
+                            purple: '#AF52DE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CSS Переменные для 3-х тем в стиле iOS */
+        :root, [data-theme="light"] {
+            --bg-primary: #F2F2F7;
+            --bg-secondary: #FFFFFF;
+            --bg-tertiary: #E5E5EA;
+            --bg-glass: rgba(242, 242, 247, 0.82);
+            --text-primary: #000000;
+            --text-secondary: #8E8E93;
+            --border-color: rgba(60, 60, 67, 0.12);
+            --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.03);
+            --segment-bg: rgba(118, 118, 128, 0.12);
+            --segment-pill: #FFFFFF;
+            --segment-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+            --accent-color: #007AFF;
+            --checkbox-border: #C7C7CC;
+        }
+
+        [data-theme="grey"] {
+            --bg-primary: #2C2C2E;
+            --bg-secondary: #3A3A3C;
+            --bg-tertiary: #48484A;
+            --bg-glass: rgba(44, 44, 46, 0.85);
+            --text-primary: #F2F2F7;
+            --text-secondary: #AEAEB2;
+            --border-color: rgba(255, 255, 255, 0.12);
+            --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.18);
+            --segment-bg: rgba(0, 0, 0, 0.25);
+            --segment-pill: #636366;
+            --segment-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            --accent-color: #0A84FF;
+            --checkbox-border: #636366;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #000000;
+            --bg-secondary: #1C1C1E;
+            --bg-tertiary: #2C2C2E;
+            --bg-glass: rgba(0, 0, 0, 0.82);
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --border-color: rgba(255, 255, 255, 0.14);
+            --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --segment-bg: rgba(118, 118, 128, 0.24);
+            --segment-pill: #3A3A3C;
+            --segment-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+            --accent-color: #0A84FF;
+            --checkbox-border: #48484A;
+        }
+
+        /* Базовые настройки и iPhone Safe Area */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+            transition: background-color 0.35s cubic-bezier(0.25, 0.1, 0.25, 1), color 0.35s ease;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 90px);
+        }
+
+        /* Стеклянный хедер iOS */
+        .ios-header {
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 0.5px solid var(--border-color);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        /* Сегментированный переключатель тем (iOS Segmented Control) */
+        .segmented-control {
+            background-color: var(--segment-bg);
+            position: relative;
+            border-radius: 10px;
+            padding: 2px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            user-select: none;
+        }
+
+        .segment-pill {
+            position: absolute;
+            top: 2px;
+            bottom: 2px;
+            left: 2px;
+            width: calc((100% - 4px) / 3);
+            background-color: var(--segment-pill);
+            border-radius: 8px;
+            box-shadow: var(--segment-shadow);
+            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.35s ease;
+            z-index: 1;
+        }
+
+        .segment-btn {
+            position: relative;
+            z-index: 2;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 4px;
+            text-align: center;
+            color: var(--text-primary);
+            transition: opacity 0.2s ease, font-weight 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .segment-btn.active {
+            font-weight: 600;
+        }
+
+        /* Карточки и поверхности */
+        .ios-card {
+            background-color: var(--bg-secondary);
+            box-shadow: var(--shadow-card);
+            border: 0.5px solid var(--border-color);
+            transition: background-color 0.35s ease, transform 0.2s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.25s ease;
+        }
+
+        .ios-card:active {
+            transform: scale(0.985);
+        }
+
+        /* Анимация появления и удаления задач */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .task-enter {
+            animation: slideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .task-exit {
+            opacity: 0 !important;
+            transform: translateX(30px) scale(0.95) !important;
+            transition: all 0.28s cubic-bezier(0.32, 0.72, 0, 1) !important;
+        }
+
+        /* Кастомный чекбокс iOS Reminders */
+        .ios-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--checkbox-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+        }
+
+        .ios-checkbox.checked {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+        }
+
+        .ios-checkbox svg {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ios-checkbox.checked svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Выдвижная нижняя шторка iOS (Bottom Sheet) */
+        .bottom-sheet-backdrop {
+            background-color: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .bottom-sheet-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-sheet {
+            background-color: var(--bg-secondary);
+            transform: translateY(100%);
+            transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+            padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
+        }
+
+        .bottom-sheet-backdrop.open .bottom-sheet {
+            transform: translateY(0);
+        }
+
+        /* Скрытие скроллбара для фильтров */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Плавающая кнопка добавления (FAB) */
+        .fab-button {
+            background: linear-gradient(135deg, #0A84FF 0%, #0066CC 100%);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+            bottom: calc(env(safe-area-inset-bottom, 16px) + 20px);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .fab-button:active {
+            transform: scale(0.92);
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+    </style>
+</head>
+<body data-theme="light" class="antialiased selection:bg-blue-500/20">
+
+    <!-- Контейнер центрирования для десктопа (на iPhone занимает 100% ширины) -->
+    <div class="max-w-md mx-auto min-h-screen relative flex flex-col">
+
+        <!-- Липкий стеклянный заголовок с переключателем тем -->
+        <header class="ios-header sticky top-0 z-30 px-4 pt-3 pb-3">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <p id="current-date" class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">Пятница, 11 декабря</p>
+                    <h1 class="text-2xl font-bold tracking-tight">Мои задачи</h1>
+                </div>
+                
+                <!-- Счетчик выполненных задач (круговой или бейдж) -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full" style="background-color: var(--segment-bg);">
+                    <span class="w-2 h-2 rounded-full bg-ios-green animate-pulse"></span>
+                    <span id="header-counter" class="text-xs font-semibold">0 / 0</span>
+                </div>
+            </div>
+
+            <!-- Переключатель 3-х тем (Светлый / Серый / Темный) -->
+            <div class="segmented-control" role="tablist" aria-label="Выбор темы оформления">
+                <div id="theme-pill" class="segment-pill"></div>
+                
+                <button type="button" class="segment-btn active" data-theme-btn="light" onclick="setTheme('light')">
+                    <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Светлый</span>
+                </button>
+
+                <button type="button" class="segment-btn" data-theme-btn="grey" onclick="setTheme('grey')">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M5.5 16a3.5 3.5 0 01-.369-6.98 4 4 0 117.753-1.977A4.5 4.5 0 1113.5 16h-8z"/>
+                    </svg>
+                    <span>Серый</span>
+                </button>
+
+                <button type="button" class="segment-btn" data-theme-btn="dark" onclick="setTheme('dark')">
+                    <svg class="w-3.5 h-3.5 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                    </svg>
+                    <span>Темный</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="flex-1 px-4 pt-4">
+            
+            <!-- Карточка прогресса дня -->
+            <section class="ios-card rounded-2xl p-4 mb-5">
+                <div class="flex justify-between items-end mb-2">
+                    <div>
+                        <span class="text-xs font-medium" style="color: var(--text-secondary);">Прогресс выполнения</span>
+                        <h2 id="progress-title" class="text-base font-semibold mt-0.5">Отличное начало!</h2>
+                    </div>
+                    <span id="progress-percent" class="text-lg font-bold text-ios-blue">0%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full overflow-hidden" style="background-color: var(--segment-bg);">
+                    <div id="progress-bar" class="h-full bg-ios-blue rounded-full transition-all duration-500 ease-out" style="width: 0%;"></div>
+                </div>
+            </section>
+
+            <!-- Панель фильтров и быстрой очистки -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                    <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all bg-ios-blue text-white shadow-sm">
+                        Все <span id="count-all" class="opacity-80 ml-0.5">0</span>
+                    </button>
+                    <button type="button" onclick="setFilter('active')" data-filter="active" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all" style="background-color: var(--segment-bg); color: var(--text-primary);">
+                        Активные <span id="count-active" class="opacity-70 ml-0.5">0</span>
+                    </button>
+                    <button type="button" onclick="setFilter('completed')" data-filter="completed" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all" style="background-color: var(--segment-bg); color: var(--text-primary);">
+                        Выполненные <span id="count-completed" class="opacity-70 ml-0.5">0</span>
+                    </button>
+                </div>
+
+                <button id="clear-completed-btn" type="button" onclick="clearCompleted()" class="hidden text-xs font-medium text-ios-red px-2 py-1.5 rounded-lg active:opacity-60 whitespace-nowrap">
+                    Очистить
+                </button>
+            </div>
+
+            <!-- Список задач -->
+            <div id="task-list" class="space-y-2.5 pb-6">
+                <!-- Задачи рендерятся через JS -->
+            </div>
+
+            <!-- Пустое состояние (Empty State) -->
+            <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-14 px-6">
+                <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: var(--segment-bg);">
+                    <svg class="w-8 h-8 text-ios-blue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 id="empty-title" class="text-base font-semibold mb-1">Задач пока нет</h3>
+                <p id="empty-subtitle" class="text-xs leading-relaxed max-w-[240px]" style="color: var(--text-secondary);">
+                    Нажмите на кнопку «+» внизу экрана, чтобы добавить первую задачу на сегодня.
+                </p>
+            </div>
+
+        </main>
+
+        <!-- Плавающая кнопка создания задачи (iOS FAB) -->
+        <button type="button" onclick="openModal()" aria-label="Добавить задачу" class="fab-button fixed right-5 sm:right-auto sm:ml-[360px] z-30 w-14 h-14 rounded-full text-white flex items-center justify-center">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+        </button>
+
+    </div>
+
+    <!-- Выдвижная модальная шторка iOS для новой задачи -->
+    <div id="modal-backdrop" class="bottom-sheet-backdrop fixed inset-0 z-50 flex items-end justify-center" onclick="handleBackdropClick(event)">
+        <div class="bottom-sheet w-full max-w-md rounded-t-3xl px-5 pt-3 shadow-2xl" onclick="event.stopPropagation()">
+            <!-- Индикатор смахивания (iOS Home/Grabber bar) -->
+            <div class="w-10 h-1.5 rounded-full mx-auto mb-4 opacity-30" style="background-color: var(--text-secondary);"></div>
+
+            <div class="flex items-center justify-between mb-4">
+                <button type="button" onclick="closeModal()" class="text-sm font-medium text-ios-blue active:opacity-60 py-1">
+                    Отмена
+                </button>
+                <h3 class="text-base font-bold">Новая задача</h3>
+                <button type="button" onclick="submitTaskForm()" class="text-sm font-bold text-ios-blue active:opacity-60 py-1">
+                    Готово
+                </button>
+            </div>
+
+            <form id="task-form" onsubmit="event.preventDefault(); submitTaskForm();" class="space-y-4">
+                <!-- Поле ввода текста задачи -->
+                <div>
+                    <input 
+                        type="text" 
+                        id="task-input" 
+                        placeholder="Что нужно сделать?" 
+                        autocomplete="off"
+                        class="w-full px-4 py-3.5 rounded-2xl text-base outline-none transition-all border border-transparent focus:border-ios-blue"
+                        style="background-color: var(--segment-bg); color: var(--text-primary);"
+                    >
+                    <p id="input-error" class="hidden text-xs text-ios-red mt-1.5 pl-1">Пожалуйста, введите название задачи</p>
+                </div>
+
+                <!-- Выбор приоритета -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-2 pl-1" style="color: var(--text-secondary);">
+                        Приоритет
+                    </label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectPriority('low')" data-priority="low" class="priority-btn py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all" style="background-color: var(--segment-bg); border-color: transparent;">
+                            <span class="w-2 h-2 rounded-full bg-ios-green"></span>
+                            Низкий
+                        </button>
+                        <button type="button" onclick="selectPriority('medium')" data-priority="medium" class="priority-btn py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-ios-orange bg-ios-orange/15 text-ios-orange transition-all">
+                            <span class="w-2 h-2 rounded-full bg-ios-orange"></span>
+                            Средний
+                        </button>
+                        <button type="button" onclick="selectPriority('high')" data-priority="high" class="priority-btn py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all" style="background-color: var(--segment-bg); border-color: transparent;">
+                            <span class="w-2 h-2 rounded-full bg-ios-red"></span>
+                            Высокий
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Выбор категории / тега -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider mb-2 pl-1" style="color: var(--text-secondary);">
+                        Категория
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="selectTag('Личное')" data-tag="Личное" class="tag-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-ios-blue text-white transition-all">
+                            🏠 Личное
+                        </button>
+                        <button type="button" onclick="selectTag('Работа')" data-tag="Работа" class="tag-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-all" style="background-color: var(--segment-bg);">
+                            💼 Работа
+                        </button>
+                        <button type="button" onclick="selectTag('Покупки')" data-tag="Покупки" class="tag-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-all" style="background-color: var(--segment-bg);">
+                            🛒 Покупки
+                        </button>
+                        <button type="button" onclick="selectTag('Здоровье')" data-tag="Здоровье" class="tag-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-all" style="background-color: var(--segment-bg);">
+                            ❤️ Здоровье
+                        </button>
+                        <button type="button" onclick="selectTag('Идеи')" data-tag="Идеи" class="tag-btn px-3 py-1.5 rounded-xl text-xs font-medium transition-all" style="background-color: var(--segment-bg);">
+                            💡 Идеи
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-ios-blue text-white font-semibold text-base shadow-lg shadow-blue-500/25 active:scale-[0.98] transition-transform mt-2">
+                    Добавить задачу
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомление Toast в стиле iOS Dynamic Island -->
+    <div id="ios-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-neutral-900/95 text-white text-xs font-medium shadow-xl flex items-center gap-2 opacity-0 -translate-y-8 pointer-events-none transition-all duration-300 backdrop-blur-md border border-white/10">
+        <span id="toast-icon" class="text-ios-green">✓</span>
+        <span id="toast-message">Задача добавлена</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // СОСТОЯНИЕ ПРИЛОЖЕНИЯ И КОНСТАНТЫ
+        // ==========================================
+        const STORAGE_KEYS = {
+            TASKS: 'ios_tracker_tasks_v1',
+            THEME: 'ios_tracker_theme_v1'
+        };
+
+        let state = {
+            tasks: [],
+            filter: 'all', // 'all' | 'active' | 'completed'
+            theme: 'light', // 'light' | 'grey' | 'dark'
+            selectedPriority: 'medium',
+            selectedTag: 'Личное'
+        };
+
+        // Примеры задач при первом запуске
+        const defaultTasks = [
+            {
+                id: '1',
+                text: 'Проверить почту и ответить команде',
+                completed: true,
+                priority: 'medium',
+                tag: 'Работа',
+                createdAt: Date.now() - 3600000
+            },
+            {
+                id: '2',
+                text: 'Купить свежие фрукты и кофе',
+                completed: false,
+                priority: 'low',
+                tag: 'Покупки',
+                createdAt: Date.now() - 1800000
+            },
+            {
+                id: '3',
+                text: 'Вечерняя пробежка 30 минут',
+                completed: false,
+                priority: 'high',
+                tag: 'Здоровье',
+                createdAt: Date.now()
+            }
+        ];
+
+        // ==========================================
+        // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            formatHeaderDate();
+            loadFromStorage();
+            setTheme(state.theme, false);
+            renderTasks();
+        });
+
+        // Установка актуальной даты в заголовке
+        function formatHeaderDate() {
+            try {
+                const now = new Date();
+                const options = { weekday: 'long', day: 'numeric', month: 'long' };
+                const formatted = now.toLocaleDateString('ru-RU', options);
+                document.getElementById('current-date').textContent = formatted;
+            } catch (e) {
+                console.error('Ошибка форматирования даты:', e);
+            }
+        }
+
+        // Загрузка данных из localStorage
+        function loadFromStorage() {
+            try {
+                const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+                if (savedTheme && ['light', 'grey', 'dark'].includes(savedTheme)) {
+                    state.theme = savedTheme;
+                }
+
+                const savedTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+                if (savedTasks) {
+                    state.tasks = JSON.parse(savedTasks);
+                } else {
+                    state.tasks = defaultTasks;
+                    saveTasks();
+                }
+            } catch (e) {
+                console.error('Ошибка чтения localStorage:', e);
+                state.tasks = defaultTasks;
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(state.tasks));
+            } catch (e) {
+                console.error('Ошибка сохранения задач:', e);
+            }
+        }
+
+        // ==========================================
+        // УПРАВЛЕНИЕ ТЕМАМИ (СВЕТЛЫЙ / СЕРЫЙ / ТЕМНЫЙ)
+        // ==========================================
+        function setTheme(themeName, showNotification = false) {
+            state.theme = themeName;
+            document.body.setAttribute('data-theme', themeName);
+            
+            try {
+                localStorage.setItem(STORAGE_KEYS.THEME, themeName);
+            } catch (e) {}
+
+            // Анимация плавающей капсулы (pill) в сегментированном переключателе
+            const pill = document.getElementById('theme-pill');
+            const buttons = document.querySelectorAll('[data-theme-btn]');
+            const themeIndex = { 'light': 0, 'grey': 1, 'dark': 2 }[themeName] || 0;
+
+            pill.style.transform = `translateX(${themeIndex * 100}%)`;
+
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-theme-btn') === themeName) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            // Обновление цвета статус-бара для мобильного Safari
+            const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+            const themeColors = { light: '#F2F2F7', grey: '#2C2C2E', dark: '#000000' };
+            if (!metaThemeColor) {
+                const meta = document.createElement('meta');
+                meta.name = 'theme-color';
+                meta.content = themeColors[themeName];
+                document.head.appendChild(meta);
+            } else {
+                metaThemeColor.content = themeColors[themeName];
+            }
+        }
+
+        // ==========================================
+        // УПРАВЛЕНИЕ ЗАДАЧАМИ (CRUD И ФИЛЬТРАЦИЯ)
+        // ==========================================
+        function addTask(text, priority, tag) {
+            const newTask = {
+                id: Date.now().toString(),
+                text: text.trim(),
+                completed: false,
+                priority: priority,
+                tag: tag,
+                createdAt: Date.now()
+            };
+
+            state.tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+            showToast('Задача добавлена', '✓');
+        }
+
+        function toggleTask(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if (!task) return;
+
+            task.completed = !task.completed;
+            saveTasks();
+            renderTasks();
+
+            if (task.completed) {
+                showToast('Выполнено!', '🎉');
+            }
+        }
+
+        function deleteTask(id, event) {
+            event.stopPropagation();
+            const card = document.getElementById(`task-${id}`);
+            
+            if (card) {
+                card.classList.add('task-exit');
+                setTimeout(() => {
+                    state.tasks = state.tasks.filter(t => t.id !== id);
+                    saveTasks();
+                    renderTasks();
+                    showToast('Задача удалена', '🗑');
+                }, 250);
+            } else {
+                state.tasks = state.tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function clearCompleted() {
+            const completedCount = state.tasks.filter(t => t.completed).length;
+            if (completedCount === 0) return;
+
+            state.tasks = state.tasks.filter(t => !t.completed);
+            saveTasks();
+            renderTasks();
+            showToast(`Удалено выполненных: ${completedCount}`, '✨');
+        }
+
+        function setFilter(filterType) {
+            state.filter = filterType;
+            
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                const isSelected = chip.getAttribute('data-filter') === filterType;
+                if (isSelected) {
+                    chip.style.backgroundColor = '#007AFF';
+                    chip.style.color = '#FFFFFF';
+                    chip.classList.add('shadow-sm');
+                } else {
+                    chip.style.backgroundColor = 'var(--segment-bg)';
+                    chip.style.color = 'var(--text-primary)';
+                    chip.classList.remove('shadow-sm');
+                }
+            });
+
+            renderTasks();
+        }
+
+        // ==========================================
+        // РЕНДЕРИНГ ИНТЕРФЕЙСА И СТАТИСТИКИ
+        // ==========================================
+        function renderTasks() {
+            const listContainer = document.getElementById('task-list');
+            const emptyState = document.getElementById('empty-state');
+            
+            updateStats();
+
+            // Фильтрация списка
+            let filteredTasks = state.tasks;
+            if (state.filter === 'active') {
+                filteredTasks = state.tasks.filter(t => !t.completed);
+            } else if (state.filter === 'completed') {
+                filteredTasks = state.tasks.filter(t => t.completed);
+            }
+
+            // Показ пустого состояния
+            if (filteredTasks.length === 0) {
+                listContainer.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                
+                const emptyTitle = document.getElementById('empty-title');
+                const emptySubtitle = document.getElementById('empty-subtitle');
+                
+                if (state.filter === 'completed') {
+                    emptyTitle.textContent = 'Нет выполненных задач';
+                    emptySubtitle.textContent = 'Отметьте задачу галочкой, когда завершите её.';
+                } else if (state.filter === 'active' && state.tasks.length > 0) {
+                    emptyTitle.textContent = 'Все задачи выполнены!';
+                    emptySubtitle.textContent = 'Отличная работа! Можете отдохнуть или добавить новые цели.';
+                } else {
+                    emptyTitle.textContent = 'Задач пока нет';
+                    emptySubtitle.textContent = 'Нажмите на кнопку «+» внизу экрана, чтобы добавить первую задачу.';
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            // Конфигурация бейджей приоритета
+            const priorityConfig = {
+                high: { label: 'Высокий', dot: 'bg-ios-red', text: 'text-ios-red', bg: 'bg-red-500/10' },
+                medium: { label: 'Средний', dot: 'bg-ios-orange', text: 'text-ios-orange', bg: 'bg-orange-500/10' },
+                low: { label: 'Низкий', dot: 'bg-ios-green', text: 'text-ios-green', bg: 'bg-green-500/10' }
+            };
+
+            listContainer.innerHTML = filteredTasks.map(task => {
+                const prio = priorityConfig[task.priority] || priorityConfig.medium;
+                const safeText = escapeHTML(task.text);
+                const safeTag = escapeHTML(task.tag || 'Личное');
+
+                return `
+                    <div id="task-${task.id}" onclick="toggleTask('${task.id}')" class="ios-card task-enter rounded-2xl p-3.5 flex items-center gap-3.5 cursor-pointer select-none">
+                        <!-- Чекбокс iOS -->
+                        <div class="ios-checkbox ${task.completed ? 'checked' : ''}" role="checkbox" aria-checked="${task.completed}">
+                            <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+
+                        <!-- Текст и метаданные задачи -->
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[15px] font-medium leading-snug break-words transition-all duration-200 ${task.completed ? 'line-through opacity-45' : ''}">
+                                ${safeText}
+                            </p>
+                            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${prio.bg} ${prio.text}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${prio.dot}"></span>
+                                    ${prio.label}
+                                </span>
+                                <span class="text-[11px] font-medium px-2 py-0.5 rounded-md" style="background-color: var(--segment-bg); color: var(--text-secondary);">
+                                    ${safeTag}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Кнопка удаления -->
+                        <button type="button" onclick="deleteTask('${task.id}', event)" aria-label="Удалить задачу" class="w-9 h-9 rounded-xl flex items-center justify-center text-neutral-400 hover:text-ios-red active:bg-red-500/15 active:text-ios-red transition-colors flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Обновление счетчиков и прогресс-бара
+        function updateStats() {
+            const total = state.tasks.length;
+            const completed = state.tasks.filter(t => t.completed).length;
+            const active = total - completed;
+            const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('header-counter').textContent = `${completed} / ${total}`;
+            document.getElementById('count-all').textContent = total;
+            document.getElementById('count-active').textContent = active;
+            document.getElementById('count-completed').textContent = completed;
+
+            document.getElementById('progress-percent').textContent = `${percent}%`;
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+
+            // Мотивационный заголовок прогресса
+            const progressTitle = document.getElementById('progress-title');
+            if (total === 0) {
+                progressTitle.textContent = 'Запланируйте свой день';
+            } else if (percent === 100) {
+                progressTitle.textContent = 'Все задачи выполнены! 🎉';
+            } else if (percent >= 50) {
+                progressTitle.textContent = 'Больше половины готово!';
+            } else if (percent > 0) {
+                progressTitle.textContent = 'Хороший темп, так держать!';
+            } else {
+                progressTitle.textContent = 'Готовы начать?';
+            }
+
+            // Кнопка очистки выполненных
+            const clearBtn = document.getElementById('clear-completed-btn');
+            if (completed > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ ЗАДАЧИ
+        // ==========================================
+        function openModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            const input = document.getElementById('task-input');
+            const error = document.getElementById('input-error');
+            
+            error.classList.add('hidden');
+            backdrop.classList.add('open');
+            
+            // Фокус на поле ввода с небольшой задержкой для плавности анимации на iOS
+            setTimeout(() => {
+                input.focus();
+            }, 150);
+        }
+
+        function closeModal() {
+            const backdrop = document.getElementById('modal-backdrop');
+            const input = document.getElementById('task-input');
+            
+            input.blur();
+            backdrop.classList.remove('open');
+        }
+
+        function handleBackdropClick(event) {
+            if (event.target.id === 'modal-backdrop') {
+                closeModal();
+            }
+        }
+
+        function selectPriority(priority) {
+            state.selectedPriority = priority;
+            const styles = {
+                low: 'border-ios-green bg-green-500/15 text-ios-green',
+                medium: 'border-ios-orange bg-orange-500/15 text-ios-orange',
+                high: 'border-ios-red bg-red-500/15 text-ios-red'
+            };
+
+            document.querySelectorAll('.priority-btn').forEach(btn => {
+                const btnPrio = btn.getAttribute('data-priority');
+                btn.className = 'priority-btn py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all';
+                
+                if (btnPrio === priority) {
+                    btn.style.backgroundColor = '';
+                    btn.style.borderColor = '';
+                    btn.classList.add(...styles[priority].split(' '));
+                } else {
+                    btn.style.backgroundColor = 'var(--segment-bg)';
+                    btn.style.borderColor = 'transparent';
+                }
+            });
+        }
+
+        function selectTag(tag) {
+            state.selectedTag = tag;
+            document.querySelectorAll('.tag-btn').forEach(btn => {
+                if (btn.getAttribute('data-tag') === tag) {
+                    btn.style.backgroundColor = '#007AFF';
+                    btn.style.color = '#FFFFFF';
+                } else {
+                    btn.style.backgroundColor = 'var(--segment-bg)';
+                    btn.style.color = 'var(--text-primary)';
+                }
+            });
+        }
+
+        function submitTaskForm() {
+            const input = document.getElementById('task-input');
+            const error = document.getElementById('input-error');
+            const text = input.value.trim();
+
+            if (!text) {
+                error.classList.remove('hidden');
+                input.focus();
+                return;
+            }
+
+            addTask(text, state.selectedPriority, state.selectedTag);
+            input.value = '';
+            error.classList.add('hidden');
+            closeModal();
+        }
+
+        // ==========================================
+        // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // ==========================================
+        let toastTimeout;
+        function showToast(message, icon = '✓') {
+            const toast = document.getElementById('ios-toast');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+
+            toast.classList.remove('opacity-0', '-translate-y-8');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-8');
+            }, 2200);
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
