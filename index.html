@@ -270,36 +270,36 @@
             box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
         }
     
-/* VibeFeedback integration */
-.vf-launch{position:fixed;left:20px;bottom:calc(env(safe-area-inset-bottom,16px) + 25px);z-index:31;border:0;border-radius:999px;padding:13px 17px;background:var(--bg-secondary);color:var(--text-primary);box-shadow:0 6px 22px rgba(0,0,0,.14);font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;gap:8px;border:1px solid var(--border-color)}
+/* VibeFeedback: публичная лента обсуждения — адаптация подхода Dizainer */
+.vf-launch{position:fixed;left:20px;bottom:calc(env(safe-area-inset-bottom,16px) + 25px);z-index:31;border:1px solid var(--border-color);border-radius:999px;padding:13px 17px;background:var(--bg-secondary);color:var(--text-primary);box-shadow:0 6px 22px rgba(0,0,0,.14);font:600 13px -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;gap:8px}
 .vf-launch span{font-size:17px}
-.vf-overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center;padding:12px}
-.vf-overlay.open{display:flex}
-.vf-panel{width:100%;max-width:440px;background:var(--bg-secondary);color:var(--text-primary);border-radius:26px;padding:20px 18px calc(env(safe-area-inset-bottom,12px) + 16px);box-shadow:0 18px 55px rgba(0,0,0,.24);max-height:88dvh;overflow:auto}
-.vf-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.vf-head h2{font-size:19px;font-weight:750;margin:0}
-.vf-close{border:0;background:var(--segment-bg);color:var(--text-primary);width:34px;height:34px;border-radius:50%;font-size:19px}
-.vf-field{display:block;width:100%;border:1px solid var(--border-color);border-radius:13px;padding:12px 13px;margin:7px 0 13px;background:var(--bg-primary);color:var(--text-primary);font:14px -apple-system,BlinkMacSystemFont,sans-serif;outline:none}
-.vf-field:focus{border-color:var(--accent-color)}
-.vf-label{font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em}
-.vf-send{width:100%;border:0;border-radius:14px;padding:14px;background:#087cf0;color:white;font-size:15px;font-weight:700;margin-top:3px}
-.vf-send:disabled{opacity:.55}
-.vf-note{font-size:12px;line-height:1.45;color:var(--text-secondary);margin:10px 2px 0;min-height:18px}
-.vf-threads{border-top:1px solid var(--border-color);margin-top:18px;padding-top:16px}
-.vf-thread-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-.vf-thread-head strong{font-size:14px}
-.vf-refresh{border:0;border-radius:10px;padding:8px 11px;background:var(--segment-bg);color:var(--text-primary);font-size:12px;font-weight:650}
-.vf-thread-card{border:1px solid var(--border-color);border-radius:14px;padding:12px;margin:9px 0;background:var(--bg-primary)}
-.vf-thread-title{font-size:12px;font-weight:700;margin-bottom:8px}
-.vf-message{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;margin:6px 0;background:var(--segment-bg);white-space:pre-wrap;overflow-wrap:anywhere}
-.vf-message.team{border-left:3px solid #087cf0}
-.vf-message small{display:block;color:var(--text-secondary);font-size:10px;margin-bottom:3px}
-.vf-reply-row{display:flex;gap:7px;margin-top:9px}
-.vf-reply-input{min-width:0;flex:1;border:1px solid var(--border-color);border-radius:10px;padding:9px;background:var(--bg-secondary);color:var(--text-primary);font:13px -apple-system,BlinkMacSystemFont,sans-serif}
-.vf-reply-send{border:0;border-radius:10px;padding:0 12px;background:#087cf0;color:white;font-size:12px;font-weight:700}
-.vf-thread-empty{font-size:12px;color:var(--text-secondary);line-height:1.45}
+.vf-wall-overlay{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.52);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:12px}
+.vf-wall-overlay.open{display:flex}
+.vf-wall-modal{width:100%;max-width:560px;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-secondary);color:var(--text-primary);border:1px solid var(--border-color);border-radius:24px;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.vf-wall-header{display:flex;align-items:center;justify-content:space-between;padding:17px 18px;border-bottom:1px solid var(--border-color);flex-shrink:0}
+.vf-wall-title{font-size:18px;font-weight:750;margin:0}
+.vf-wall-close{border:0;background:var(--segment-bg);color:var(--text-primary);width:34px;height:34px;border-radius:50%;font-size:19px}
+.vf-wall-body{padding:16px 18px calc(env(safe-area-inset-bottom,10px) + 16px);overflow-y:auto;min-height:0}
+.vf-wall-note{font-size:12px;line-height:1.5;color:var(--text-secondary);margin:0 0 12px}
+.vf-wall-status,.vf-wall-empty{font-size:13px;color:var(--text-secondary);padding:10px 0}
+.vf-wall-refresh{border:1px solid var(--border-color);border-radius:10px;background:var(--segment-bg);color:var(--text-primary);padding:8px 11px;font-size:12px;font-weight:650;cursor:pointer;margin:0 0 12px}
+.vf-wall-list{display:grid;gap:10px;margin-bottom:18px}
+.vf-wall-post{padding:13px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-primary)}
+.vf-wall-post-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}
+.vf-wall-kind{font-size:11px;font-weight:700;color:var(--accent-color);background:var(--segment-bg);padding:4px 8px;border-radius:20px}
+.vf-wall-date{font-size:11px;color:var(--text-secondary)}
+.vf-wall-text{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.vf-wall-replies{border-top:1px solid var(--border-color);margin-top:10px;padding-top:9px;display:grid;gap:8px}
+.vf-wall-reply{font-size:12px;line-height:1.5;padding-left:10px;border-left:2px solid #34C759;white-space:pre-wrap;overflow-wrap:anywhere}
+.vf-wall-reply strong{display:block;font-size:11px;color:#239A48;margin-bottom:2px}
+.vf-wall-form{border-top:1px solid var(--border-color);padding-top:15px;display:grid;gap:9px}
+.vf-wall-form label{font-size:12px;font-weight:650;color:var(--text-secondary)}
+.vf-wall-form select,.vf-wall-form textarea,.vf-wall-form input{width:100%;border:1px solid var(--border-color);border-radius:12px;background:var(--bg-primary);padding:11px 12px;font-size:14px;color:var(--text-primary);font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.vf-wall-form textarea{min-height:88px;resize:vertical}
+.vf-wall-submit{border:0;border-radius:13px;background:#087cf0;color:white;padding:13px 16px;font-weight:700;font-size:14px;cursor:pointer}
+.vf-wall-submit:disabled{opacity:.55;cursor:wait}
+@media(max-width:520px){.vf-wall-overlay{align-items:flex-end;padding:0}.vf-wall-modal{max-height:94dvh;border-radius:24px 24px 0 0}.vf-wall-body{padding:14px 15px calc(env(safe-area-inset-bottom,12px) + 18px)}}
 
-@media(min-width:640px){.vf-overlay{align-items:center}}
 
     </style>
 </head>
@@ -504,33 +504,33 @@
     </div>
 
 
-    <button class="vf-launch" id="vf-open" type="button"><span>💬</span> Обратная связь</button>
-    <div class="vf-overlay" id="vf-overlay" onclick="closeVfFeedback(event)">
-      <section class="vf-panel" role="dialog" aria-modal="true" aria-labelledby="vf-title" onclick="event.stopPropagation()">
-        <div class="vf-head"><h2 id="vf-title">Обратная связь</h2><button class="vf-close" type="button" aria-label="Закрыть" onclick="closeVfFeedback()">×</button></div>
-        <form id="vf-form">
-          <label class="vf-label" for="vf-type">Что хотите сообщить?</label>
-          <select class="vf-field" id="vf-type">
-            <option value="idea">💡 Идея или предложение</option>
-            <option value="bug">⚠️ Ошибка</option>
-            <option value="praise">❤️ Похвала</option>
-            <option value="question">❓ Вопрос</option>
-          </select>
-          <label class="vf-label" for="vf-rating">Ваша оценка</label>
-          <select class="vf-field" id="vf-rating">
-            <option value="">Не указывать</option><option value="5">😍 Отлично — 5</option><option value="4">🙂 Хорошо — 4</option><option value="3">😐 Нормально — 3</option><option value="2">😕 Не очень — 2</option><option value="1">😡 Плохо — 1</option>
-          </select>
-          <label class="vf-label" for="vf-text">Сообщение</label>
-          <textarea class="vf-field" id="vf-text" rows="4" maxlength="5000" required placeholder="Расскажите, что можно улучшить…"></textarea>
-          <label class="vf-label" for="vf-email">Email для ответа (необязательно)</label>
-          <input class="vf-field" id="vf-email" type="email" maxlength="254" placeholder="name@example.com">
-          <button class="vf-send" id="vf-send" type="submit">Отправить отзыв</button>
-          <p class="vf-note" id="vf-note" role="status">Сообщение попадёт в командный бэклог Task-trekker через VibeFeedback.</p>
-        </form>
-        <section class="vf-threads" aria-label="Переписка по отзывам">
-          <div class="vf-thread-head"><strong>Ответы на мои отзывы</strong><button class="vf-refresh" id="vf-refresh" type="button">Проверить ответы</button></div>
-          <div id="vf-thread-list" aria-live="polite"><p class="vf-thread-empty">Здесь появятся ответы команды на отправленные вами отзывы. Токены переписки хранятся только в этом браузере.</p></div>
-        </section>
+    <button class="vf-launch" id="vf-open" type="button" onclick="openFeedbackWall()"><span>💬</span> Обсуждение</button>
+    <div class="vf-wall-overlay" id="feedbackWallModal" role="dialog" aria-modal="true" aria-labelledby="feedbackWallTitle" onclick="if(event.target===this)closeFeedbackWall()">
+      <section class="vf-wall-modal">
+        <div class="vf-wall-header">
+          <h2 class="vf-wall-title" id="feedbackWallTitle">💬 Обсуждение Task-trekker</h2>
+          <button class="vf-wall-close" type="button" onclick="closeFeedbackWall()" aria-label="Закрыть">×</button>
+        </div>
+        <div class="vf-wall-body">
+          <p class="vf-wall-note">Общая лента идей и сообщений пользователей Task-trekker. Сообщения видны посетителям программы. Email указывается только для личного ответа и не публикуется.</p>
+          <div class="vf-wall-status" id="vfWallStatus" role="status">Загружаем обсуждение…</div>
+          <button class="vf-wall-refresh" id="vfWallRefresh" type="button" onclick="loadFeedbackWall()">↻ Обновить ленту</button>
+          <div class="vf-wall-list" id="vfWallList"></div>
+          <form class="vf-wall-form" id="vfWallForm">
+            <label for="vfWallType">Тема сообщения</label>
+            <select id="vfWallType">
+              <option value="idea">Идея или улучшение</option>
+              <option value="bug">Сообщить об ошибке</option>
+              <option value="question">Вопрос</option>
+              <option value="praise">Похвала</option>
+            </select>
+            <label for="vfWallText">Сообщение</label>
+            <textarea id="vfWallText" maxlength="5000" minlength="3" required placeholder="Что хотелось бы улучшить в Task-trekker?"></textarea>
+            <label for="vfWallEmail">Email для личного ответа (необязательно)</label>
+            <input id="vfWallEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com">
+            <button class="vf-wall-submit" id="vfWallSubmit" type="submit">Опубликовать сообщение</button>
+          </form>
+        </div>
       </section>
     </div>
 
@@ -981,197 +981,122 @@
         }
 
 
-        // ==========================================
-        // VIBEFEEDBACK — ОБРАТНАЯ СВЯЗЬ
-        // ==========================================
-        const VF_API_BASE = 'https://vibefeedback-api.rromanov2023.workers.dev';
-        const VF_PROJECT_PUBLIC_ID = 's5LAeOi_fNGpql14H3GRk-9w';
-        const VF_THREADS_KEY = 'task_trekker_vf_threads_v1';
+        /* VibeFeedback: публичная лента обсуждения — тот же подход, что в Dizainer */
+        const VF_WALL_API = "https://vibefeedback-api.rromanov2023.workers.dev";
+        const VF_WALL_PROJECT_ID = "s5LAeOi_fNGpql14H3GRk-9w";
+        const VF_WALL_TYPES = { idea: "Идея / улучшение", bug: "Ошибка", question: "Вопрос", praise: "Похвала" };
 
-        function getVfThreads() {
-            try {
-                const value = JSON.parse(localStorage.getItem(VF_THREADS_KEY) || '[]');
-                return Array.isArray(value) ? value.filter(item => item && item.token).slice(0, 10) : [];
-            } catch (_) { return []; }
+        let vfWallRefreshTimer = null;
+        let vfWallLoading = false;
+
+        function stopFeedbackWallRefresh() {
+            if (vfWallRefreshTimer !== null) {
+                clearInterval(vfWallRefreshTimer);
+                vfWallRefreshTimer = null;
+            }
         }
-
-        function saveVfThread(thread) {
-            const threads = getVfThreads().filter(item => item.id !== thread.id);
-            threads.unshift(thread);
-            try { localStorage.setItem(VF_THREADS_KEY, JSON.stringify(threads.slice(0, 10))); }
-            catch (_) { throw new Error('Браузер не разрешил сохранить защищённую ссылку на переписку.'); }
+        function openFeedbackWall() {
+            document.getElementById("feedbackWallModal").classList.add("open");
+            loadFeedbackWall();
+            stopFeedbackWallRefresh();
+            vfWallRefreshTimer = setInterval(() => {
+                if (document.getElementById("feedbackWallModal").classList.contains("open")) loadFeedbackWall();
+                else stopFeedbackWallRefresh();
+            }, 30000);
         }
-
-        function openVfFeedback() {
-            document.getElementById('vf-overlay').classList.add('open');
-            document.getElementById('vf-text').focus();
-            loadVfThreads();
+        function closeFeedbackWall() {
+            document.getElementById("feedbackWallModal").classList.remove("open");
+            stopFeedbackWallRefresh();
         }
-
-        function closeVfFeedback(event) {
-            if (event && event.target && event.target.id !== 'vf-overlay') return;
-            document.getElementById('vf-overlay').classList.remove('open');
-        }
-
-        function vfUuid() {
-            if (crypto.randomUUID) return crypto.randomUUID();
-            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-                const r = Math.random() * 16 | 0;
-                return (c === 'x' ? r : (r & 3 | 8)).toString(16);
-            });
-        }
-
-        function vfDate(value) {
-            if (!value) return '';
+        function vfWallDate(value) {
             const date = new Date(value);
-            return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+            return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("ru-RU", { dateStyle: "medium", timeStyle: "short" });
         }
-
-        function renderVfThreads(threads) {
-            const container = document.getElementById('vf-thread-list');
-            if (!threads.length) {
-                container.innerHTML = '<p class="vf-thread-empty">Пока нет сохранённых переписок. Отправьте отзыв — и здесь можно будет читать ответы команды.</p>';
+        function vfWallNode(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+        function renderFeedbackWall(items) {
+            const list = document.getElementById("vfWallList");
+            list.replaceChildren();
+            if (!items.length) {
+                list.appendChild(vfWallNode("p", "vf-wall-empty", "Пока нет сообщений. Станьте первым, кто предложит улучшение!"));
                 return;
             }
-            container.innerHTML = threads.map(thread => {
-                const feedbackText = thread.data?.thread?.feedback?.text || thread.text || 'Ваш отзыв';
-                const replies = thread.data?.thread?.replies || [];
-                const messages = [
-                    '<div class="vf-message"><small>Ваш отзыв · ' + escapeHTML(vfDate(thread.createdAt)) + '</small>' + escapeHTML(feedbackText) + '</div>',
-                    ...replies.map(reply => '<div class="vf-message ' + (reply.author_type === 'team' ? 'team' : '') + '"><small>' + escapeHTML(reply.author_label || (reply.author_type === 'team' ? 'Команда' : 'Вы')) + ' · ' + escapeHTML(vfDate(reply.created_at)) + '</small>' + escapeHTML(reply.message || '') + '</div>')
-                ].join('');
-                return '<article class="vf-thread-card" data-thread-id="' + escapeHTML(thread.id) + '">' +
-                    '<div class="vf-thread-title">Переписка · ' + escapeHTML(thread.type || 'Отзыв') + '</div>' +
-                    messages +
-                    '<div class="vf-reply-row"><input class="vf-reply-input" maxlength="4000" aria-label="Ваш ответ" placeholder="Написать сообщение…"><button class="vf-reply-send" type="button" data-vf-reply>Отправить</button></div>' +
-                    '</article>';
-            }).join('');
-        }
-
-        async function loadVfThreads() {
-            const container = document.getElementById('vf-thread-list');
-            const threads = getVfThreads();
-            if (!threads.length) { renderVfThreads([]); return; }
-            container.innerHTML = '<p class="vf-thread-empty">Проверяем ответы…</p>';
-            await Promise.all(threads.map(async thread => {
-                try {
-                    const response = await fetch(VF_API_BASE + '/api/public/feedback-thread', {
-                        headers: { 'X-Customer-Thread-Token': thread.token }
+            items.forEach(item => {
+                const card = vfWallNode("article", "vf-wall-post");
+                const head = vfWallNode("div", "vf-wall-post-head");
+                head.appendChild(vfWallNode("span", "vf-wall-kind", VF_WALL_TYPES[item.type] || "Сообщение"));
+                head.appendChild(vfWallNode("time", "vf-wall-date", vfWallDate(item.created_at)));
+                card.appendChild(head);
+                card.appendChild(vfWallNode("p", "vf-wall-text", item.text || ""));
+                if (Array.isArray(item.replies) && item.replies.length) {
+                    const replies = vfWallNode("div", "vf-wall-replies");
+                    item.replies.forEach(reply => {
+                        const entry = vfWallNode("div", "vf-wall-reply");
+                        entry.appendChild(vfWallNode("strong", "", reply.author || "Команда"));
+                        entry.appendChild(vfWallNode("span", "", reply.message || ""));
+                        replies.appendChild(entry);
                     });
-                    const result = await response.json().catch(() => ({}));
-                    if (response.ok && result.ok) thread.data = result;
-                    else thread.error = result.error || 'Не удалось получить переписку.';
-                } catch (_) { thread.error = 'Нет соединения с сервером.'; }
-            }));
-            try { localStorage.setItem(VF_THREADS_KEY, JSON.stringify(threads)); } catch (_) {}
-            renderVfThreads(threads);
-            threads.forEach(thread => {
-                if (thread.error) {
-                    const card = container.querySelector('[data-thread-id="' + CSS.escape(thread.id) + '"]');
-                    if (card) {
-                        const warning = document.createElement('p');
-                        warning.className = 'vf-thread-empty';
-                        warning.textContent = thread.error;
-                        card.appendChild(warning);
-                    }
+                    card.appendChild(replies);
                 }
+                list.appendChild(card);
             });
         }
-
-        async function sendVfCustomerReply(button) {
-            const card = button.closest('[data-thread-id]');
-            const thread = getVfThreads().find(item => item.id === card?.dataset.threadId);
-            const input = card?.querySelector('.vf-reply-input');
-            const message = input?.value.trim();
-            if (!thread || !message) return;
-            button.disabled = true;
-            button.textContent = '…';
+        async function loadFeedbackWall() {
+            if (vfWallLoading) return;
+            vfWallLoading = true;
+            const status = document.getElementById("vfWallStatus");
+            status.textContent = "Загружаем обсуждение…";
             try {
-                const response = await fetch(VF_API_BASE + '/api/public/feedback-thread', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-Customer-Thread-Token': thread.token },
-                    body: JSON.stringify({ message })
-                });
+                const response = await fetch(VF_WALL_API + "/api/public/projects/" + encodeURIComponent(VF_WALL_PROJECT_ID) + "/feed", { method: "GET", cache: "no-store" });
                 const result = await response.json().catch(() => ({}));
-                if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить сообщение.');
-                input.value = '';
-                await loadVfThreads();
+                if (!response.ok || !result.ok) throw new Error(result.error || "Не удалось загрузить ленту");
+                renderFeedbackWall(Array.isArray(result.items) ? result.items : []);
+                status.textContent = result.items && result.items.length ? "Публичная лента пользователей Task-trekker" : "";
             } catch (error) {
-                alert(error.message || 'Ошибка отправки сообщения.');
+                status.textContent = "Не удалось подключиться к ленте. Попробуйте обновить её позже.";
+                console.error("VibeFeedback feed:", error);
             } finally {
-                button.disabled = false;
-                button.textContent = 'Отправить';
+                vfWallLoading = false;
             }
         }
-
-        document.getElementById('vf-open').addEventListener('click', openVfFeedback);
-        document.getElementById('vf-refresh').addEventListener('click', loadVfThreads);
-        document.getElementById('vf-thread-list').addEventListener('click', event => {
-            const button = event.target.closest('[data-vf-reply]');
-            if (button) sendVfCustomerReply(button);
-        });
-
-        document.getElementById('vf-form').addEventListener('submit', async event => {
+        document.getElementById("vfWallForm").addEventListener("submit", async event => {
             event.preventDefault();
-            const text = document.getElementById('vf-text').value.trim();
-            const email = document.getElementById('vf-email').value.trim();
-            const note = document.getElementById('vf-note');
-            const button = document.getElementById('vf-send');
-            if (text.length < 3) {
-                note.textContent = 'Пожалуйста, напишите сообщение (минимум 3 символа).';
+            const button = document.getElementById("vfWallSubmit");
+            const message = document.getElementById("vfWallText").value.trim();
+            const email = document.getElementById("vfWallEmail").value.trim();
+            if (message.length < 3) {
+                document.getElementById("vfWallText").focus();
                 return;
             }
             button.disabled = true;
-            button.textContent = 'Отправляем…';
-            note.textContent = 'Связываемся с VibeFeedback…';
-            const ratingValue = document.getElementById('vf-rating').value;
-            const idempotencyKey = vfUuid();
-            const payload = {
-                project_public_id: VF_PROJECT_PUBLIC_ID,
-                type: document.getElementById('vf-type').value,
-                rating: ratingValue ? Number(ratingValue) : null,
-                text,
-                email,
-                page: location.href.slice(0, 200)
-            };
+            button.textContent = "Публикуем…";
             try {
-                const response = await fetch(VF_API_BASE + '/api/feedback', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Idempotency-Key': idempotencyKey
-                    },
-                    body: JSON.stringify(payload)
+                const response = await fetch(VF_WALL_API + "/api/public/projects/" + encodeURIComponent(VF_WALL_PROJECT_ID) + "/feed", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ type: document.getElementById("vfWallType").value, text: message, email, page: location.pathname })
                 });
                 const result = await response.json().catch(() => ({}));
-                if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить отзыв.');
-                if (!result.customer_token) throw new Error('Отзыв принят, но сервер не вернул токен переписки. Сохраните этот экран и свяжитесь с разработчиком.');
-                saveVfThread({
-                    id: result.id,
-                    token: result.customer_token,
-                    type: payload.type,
-                    text,
-                    createdAt: result.created_at || new Date().toISOString()
-                });
-                note.textContent = 'Спасибо! Отзыв отправлен. Ответ команды появится ниже — нажмите «Проверить ответы».';
-                document.getElementById('vf-text').value = '';
-                document.getElementById('vf-email').value = '';
-                document.getElementById('vf-rating').value = '';
-                document.getElementById('vf-type').value = 'idea';
-                await loadVfThreads();
+                if (!response.ok || !result.ok) throw new Error(result.error || "Не удалось опубликовать сообщение");
+                document.getElementById("vfWallText").value = "";
+                document.getElementById("vfWallEmail").value = "";
+                document.getElementById("vfWallStatus").textContent = "Сообщение опубликовано. Спасибо за предложение!";
+                await loadFeedbackWall();
+                document.getElementById("vfWallStatus").textContent = "Сообщение опубликовано. Спасибо за предложение!";
             } catch (error) {
-                note.textContent = 'Не удалось отправить: ' + (error.message || 'ошибка соединения') + '. Попробуйте позже.';
+                document.getElementById("vfWallStatus").textContent = error.message || "Ошибка отправки сообщения";
             } finally {
                 button.disabled = false;
-                button.textContent = 'Отправить отзыв';
+                button.textContent = "Опубликовать сообщение";
             }
         });
-
-        function escapeHTML(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeFeedbackWall();
+        });
     </script>
 </body>
 </html>
