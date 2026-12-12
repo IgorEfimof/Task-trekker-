@@ -285,6 +285,20 @@
 .vf-send{width:100%;border:0;border-radius:14px;padding:14px;background:#087cf0;color:white;font-size:15px;font-weight:700;margin-top:3px}
 .vf-send:disabled{opacity:.55}
 .vf-note{font-size:12px;line-height:1.45;color:var(--text-secondary);margin:10px 2px 0;min-height:18px}
+.vf-threads{border-top:1px solid var(--border-color);margin-top:18px;padding-top:16px}
+.vf-thread-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.vf-thread-head strong{font-size:14px}
+.vf-refresh{border:0;border-radius:10px;padding:8px 11px;background:var(--segment-bg);color:var(--text-primary);font-size:12px;font-weight:650}
+.vf-thread-card{border:1px solid var(--border-color);border-radius:14px;padding:12px;margin:9px 0;background:var(--bg-primary)}
+.vf-thread-title{font-size:12px;font-weight:700;margin-bottom:8px}
+.vf-message{font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;margin:6px 0;background:var(--segment-bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.vf-message.team{border-left:3px solid #087cf0}
+.vf-message small{display:block;color:var(--text-secondary);font-size:10px;margin-bottom:3px}
+.vf-reply-row{display:flex;gap:7px;margin-top:9px}
+.vf-reply-input{min-width:0;flex:1;border:1px solid var(--border-color);border-radius:10px;padding:9px;background:var(--bg-secondary);color:var(--text-primary);font:13px -apple-system,BlinkMacSystemFont,sans-serif}
+.vf-reply-send{border:0;border-radius:10px;padding:0 12px;background:#087cf0;color:white;font-size:12px;font-weight:700}
+.vf-thread-empty{font-size:12px;color:var(--text-secondary);line-height:1.45}
+
 @media(min-width:640px){.vf-overlay{align-items:center}}
 
     </style>
@@ -513,6 +527,10 @@
           <button class="vf-send" id="vf-send" type="submit">Отправить отзыв</button>
           <p class="vf-note" id="vf-note" role="status">Сообщение попадёт в командный бэклог Task-trekker через VibeFeedback.</p>
         </form>
+        <section class="vf-threads" aria-label="Переписка по отзывам">
+          <div class="vf-thread-head"><strong>Ответы на мои отзывы</strong><button class="vf-refresh" id="vf-refresh" type="button">Проверить ответы</button></div>
+          <div id="vf-thread-list" aria-live="polite"><p class="vf-thread-empty">Здесь появятся ответы команды на отправленные вами отзывы. Токены переписки хранятся только в этом браузере.</p></div>
+        </section>
       </section>
     </div>
 
@@ -968,10 +986,26 @@
         // ==========================================
         const VF_API_BASE = 'https://vibefeedback-api.rromanov2023.workers.dev';
         const VF_PROJECT_PUBLIC_ID = 's5LAeOi_fNGpql14H3GRk-9w';
+        const VF_THREADS_KEY = 'task_trekker_vf_threads_v1';
+
+        function getVfThreads() {
+            try {
+                const value = JSON.parse(localStorage.getItem(VF_THREADS_KEY) || '[]');
+                return Array.isArray(value) ? value.filter(item => item && item.token).slice(0, 10) : [];
+            } catch (_) { return []; }
+        }
+
+        function saveVfThread(thread) {
+            const threads = getVfThreads().filter(item => item.id !== thread.id);
+            threads.unshift(thread);
+            try { localStorage.setItem(VF_THREADS_KEY, JSON.stringify(threads.slice(0, 10))); }
+            catch (_) { throw new Error('Браузер не разрешил сохранить защищённую ссылку на переписку.'); }
+        }
 
         function openVfFeedback() {
             document.getElementById('vf-overlay').classList.add('open');
             document.getElementById('vf-text').focus();
+            loadVfThreads();
         }
 
         function closeVfFeedback(event) {
@@ -987,7 +1021,96 @@
             });
         }
 
+        function vfDate(value) {
+            if (!value) return '';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+        }
+
+        function renderVfThreads(threads) {
+            const container = document.getElementById('vf-thread-list');
+            if (!threads.length) {
+                container.innerHTML = '<p class="vf-thread-empty">Пока нет сохранённых переписок. Отправьте отзыв — и здесь можно будет читать ответы команды.</p>';
+                return;
+            }
+            container.innerHTML = threads.map(thread => {
+                const feedbackText = thread.data?.thread?.feedback?.text || thread.text || 'Ваш отзыв';
+                const replies = thread.data?.thread?.replies || [];
+                const messages = [
+                    '<div class="vf-message"><small>Ваш отзыв · ' + escapeHTML(vfDate(thread.createdAt)) + '</small>' + escapeHTML(feedbackText) + '</div>',
+                    ...replies.map(reply => '<div class="vf-message ' + (reply.author_type === 'team' ? 'team' : '') + '"><small>' + escapeHTML(reply.author_label || (reply.author_type === 'team' ? 'Команда' : 'Вы')) + ' · ' + escapeHTML(vfDate(reply.created_at)) + '</small>' + escapeHTML(reply.message || '') + '</div>')
+                ].join('');
+                return '<article class="vf-thread-card" data-thread-id="' + escapeHTML(thread.id) + '">' +
+                    '<div class="vf-thread-title">Переписка · ' + escapeHTML(thread.type || 'Отзыв') + '</div>' +
+                    messages +
+                    '<div class="vf-reply-row"><input class="vf-reply-input" maxlength="4000" aria-label="Ваш ответ" placeholder="Написать сообщение…"><button class="vf-reply-send" type="button" data-vf-reply>Отправить</button></div>' +
+                    '</article>';
+            }).join('');
+        }
+
+        async function loadVfThreads() {
+            const container = document.getElementById('vf-thread-list');
+            const threads = getVfThreads();
+            if (!threads.length) { renderVfThreads([]); return; }
+            container.innerHTML = '<p class="vf-thread-empty">Проверяем ответы…</p>';
+            await Promise.all(threads.map(async thread => {
+                try {
+                    const response = await fetch(VF_API_BASE + '/api/public/feedback-thread', {
+                        headers: { 'X-Customer-Thread-Token': thread.token }
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (response.ok && result.ok) thread.data = result;
+                    else thread.error = result.error || 'Не удалось получить переписку.';
+                } catch (_) { thread.error = 'Нет соединения с сервером.'; }
+            }));
+            try { localStorage.setItem(VF_THREADS_KEY, JSON.stringify(threads)); } catch (_) {}
+            renderVfThreads(threads);
+            threads.forEach(thread => {
+                if (thread.error) {
+                    const card = container.querySelector('[data-thread-id="' + CSS.escape(thread.id) + '"]');
+                    if (card) {
+                        const warning = document.createElement('p');
+                        warning.className = 'vf-thread-empty';
+                        warning.textContent = thread.error;
+                        card.appendChild(warning);
+                    }
+                }
+            });
+        }
+
+        async function sendVfCustomerReply(button) {
+            const card = button.closest('[data-thread-id]');
+            const thread = getVfThreads().find(item => item.id === card?.dataset.threadId);
+            const input = card?.querySelector('.vf-reply-input');
+            const message = input?.value.trim();
+            if (!thread || !message) return;
+            button.disabled = true;
+            button.textContent = '…';
+            try {
+                const response = await fetch(VF_API_BASE + '/api/public/feedback-thread', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Customer-Thread-Token': thread.token },
+                    body: JSON.stringify({ message })
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить сообщение.');
+                input.value = '';
+                await loadVfThreads();
+            } catch (error) {
+                alert(error.message || 'Ошибка отправки сообщения.');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Отправить';
+            }
+        }
+
         document.getElementById('vf-open').addEventListener('click', openVfFeedback);
+        document.getElementById('vf-refresh').addEventListener('click', loadVfThreads);
+        document.getElementById('vf-thread-list').addEventListener('click', event => {
+            const button = event.target.closest('[data-vf-reply]');
+            if (button) sendVfCustomerReply(button);
+        });
+
         document.getElementById('vf-form').addEventListener('submit', async event => {
             event.preventDefault();
             const text = document.getElementById('vf-text').value.trim();
@@ -1002,6 +1125,7 @@
             button.textContent = 'Отправляем…';
             note.textContent = 'Связываемся с VibeFeedback…';
             const ratingValue = document.getElementById('vf-rating').value;
+            const idempotencyKey = vfUuid();
             const payload = {
                 project_public_id: VF_PROJECT_PUBLIC_ID,
                 type: document.getElementById('vf-type').value,
@@ -1015,19 +1139,26 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Idempotency-Key': vfUuid()
+                        'Idempotency-Key': idempotencyKey
                     },
                     body: JSON.stringify(payload)
                 });
                 const result = await response.json().catch(() => ({}));
-                if (!response.ok || !result.ok) {
-                    throw new Error(result.error || 'Не удалось отправить отзыв.');
-                }
-                note.textContent = 'Спасибо! Отзыв отправлен и появится в бэклоге VibeFeedback.';
+                if (!response.ok || !result.ok) throw new Error(result.error || 'Не удалось отправить отзыв.');
+                if (!result.customer_token) throw new Error('Отзыв принят, но сервер не вернул токен переписки. Сохраните этот экран и свяжитесь с разработчиком.');
+                saveVfThread({
+                    id: result.id,
+                    token: result.customer_token,
+                    type: payload.type,
+                    text,
+                    createdAt: result.created_at || new Date().toISOString()
+                });
+                note.textContent = 'Спасибо! Отзыв отправлен. Ответ команды появится ниже — нажмите «Проверить ответы».';
                 document.getElementById('vf-text').value = '';
                 document.getElementById('vf-email').value = '';
                 document.getElementById('vf-rating').value = '';
                 document.getElementById('vf-type').value = 'idea';
+                await loadVfThreads();
             } catch (error) {
                 note.textContent = 'Не удалось отправить: ' + (error.message || 'ошибка соединения') + '. Попробуйте позже.';
             } finally {
