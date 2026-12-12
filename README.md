@@ -76,7 +76,9 @@ Task-trekker создан независимым разработчиком, к�
 
 Если вам нужен разработчик для проекта, есть задача для совместной работы или предложение о трудоустройстве — буду рад обсудить детали.
 
-**Для связи:** [написать через GitHub](https://github.com/IgorEfimof/Task-trekker-/issues) или посмотреть [все проекты и исходный код](https://github.com/IgorEfimof).
+**Контакты для работы и сотрудничества:**
+- **Telegram:** [@IgEfR](https://t.me/IgEfR)
+- **GitHub:** [IgorEfimof](https://github.com/IgorEfimof)
 
 ---
 
