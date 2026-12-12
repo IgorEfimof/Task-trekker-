@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef5ff">
+<meta name="description" content="Task-trekker — простой дневник задач с приоритетами, категориями и прогрессом дня.">
+<title>Task-trekker — твой день под контролем</title>
+<style>
+:root{color-scheme:light;--blue:#087cf0;--ink:#17243a;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 85% 12%,#dceaff 0,transparent 28%),linear-gradient(135deg,#f8fbff,#eaf2ff);display:grid;place-items:center;padding:24px}
+.slide{width:min(1120px,100%);min-height:620px;border:1px solid #ffffffb8;border-radius:34px;background:#ffffffb8;box-shadow:0 28px 80px #315a881c;overflow:hidden;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;padding:clamp(28px,6vw,72px);gap:32px}
+.kicker{display:inline-flex;align-items:center;gap:9px;color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.dot{width:9px;height:9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px #087cf018}
+h1{font-size:clamp(44px,6.4vw,76px);line-height:.99;letter-spacing:-.055em;margin:28px 0 20px;font-weight:850}h1 span{color:var(--blue)}.lead{font-size:clamp(17px,2vw,21px);line-height:1.55;color:var(--muted);max-width:510px;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.cta{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(135deg,#2595ff,#0069d9);color:white;padding:16px 24px;border-radius:16px;font-weight:750;box-shadow:0 12px 25px #087cf033;transition:transform .2s,box-shadow .2s}.cta:hover{transform:translateY(-2px);box-shadow:0 16px 30px #087cf044}.sub{color:#8a9ab0;font-size:13px}
+.features{display:flex;gap:10px;flex-wrap:wrap;margin-top:35px}.chip{padding:9px 13px;border-radius:999px;background:#edf4ff;color:#45617f;font-size:12px;font-weight:650}
+.mock{background:#f2f2f7;border:8px solid white;border-radius:34px;padding:24px 18px;box-shadow:0 26px 55px #234d7c24;transform:rotate(2deg);max-width:410px;margin:auto;width:100%}.date{font-size:10px;letter-spacing:.12em;color:#8e8e93;font-weight:800}.mock h2{font-size:27px;margin:7px 0 17px}.themes{height:31px;background:#e5e5ea;border-radius:10px;padding:3px;display:flex;gap:3px;margin-bottom:16px}.themes span{flex:1;text-align:center;border-radius:8px;font-size:10px;padding:7px 0;color:#6b7280}.themes span:first-child{background:white;color:#1c1c1e;box-shadow:0 2px 6px #00000014}.progress,.task{background:white;border-radius:16px;padding:15px;margin-bottom:10px}.muted{color:#8e8e93;font-size:11px}.progress strong{display:block;font-size:14px;margin:7px 0 10px}.bar{height:7px;background:#e5e5ea;border-radius:9px;overflow:hidden}.bar i{display:block;width:63%;height:100%;background:#0a84ff;border-radius:9px}.task{display:flex;align-items:center;gap:12px}.check{width:21px;height:21px;border:2px solid #c7c7cc;border-radius:50%;flex:none}.check.done{background:#0a84ff;border-color:#0a84ff;position:relative}.check.done:after{content:"✓";color:white;position:absolute;inset:-1px 0 0;text-align:center;font-size:13px}.task b{font-size:12px;display:block}.task small{font-size:10px;color:#8e8e93;display:block;margin-top:5px}.foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;color:#91a1b7;font-size:11px;margin-top:4px}
+@media(max-width:760px){body{padding:12px}.slide{grid-template-columns:1fr;padding:30px 22px;gap:30px}.copy{text-align:center}.lead{margin-left:auto;margin-right:auto}.actions,.features{justify-content:center}.mock{max-width:360px}.foot{grid-column:1;gap:8px;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.cta{transition:none}}
+</style>
+</head>
+<body>
+<main class="slide">
+<section class="copy">
+<div class="kicker"><i class="dot"></i> Task-trekker · дневник задач</div>
+<h1>Твой день.<br><span>Твой темп.</span></h1>
+<p class="lead">Собери дела в одном месте, расставь приоритеты и наблюдай, как планы превращаются в выполненные задачи.</p>
+<div class="actions"><a class="cta" href="./index.html">Открыть Task-trekker <span aria-hidden="true">&nbsp;→</span></a><span class="sub">Просто. Наглядно. В твоём ритме.</span></div>
+<div class="features"><span class="chip">✓ Приоритеты</span><span class="chip">◷ Прогресс дня</span><span class="chip">☼ 3 темы</span><span class="chip">⌁ Категории</span></div>
+</section>
+<section class="mock" aria-label="Пример интерфейса Task-trekker">
+<div class="date">СЕГОДНЯ · ТВОЙ ПЛАН</div><h2>Мои задачи</h2>
+<div class="themes"><span>☀ Светлый</span><span>◐ Серый</span><span>☾ Тёмный</span></div>
+<div class="progress"><div class="muted">Прогресс выполнения</div><strong>Больше половины готово!</strong><div class="bar"><i></i></div></div>
+<div class="task"><span class="check done"></span><div><b>Проверить почту</b><small>Средний · Работа</small></div></div>
+<div class="task"><span class="check"></span><div><b>Купить продукты</b><small>Низкий · Покупки</small></div></div>
+<div class="task"><span class="check"></span><div><b>Вечерняя прогулка</b><small>Высокий · Здоровье</small></div></div>
+</section>
+<footer class="foot"><span>Task-trekker</span><span>Планируй проще · Выполняй увереннее</span></footer>
+</main>
+</body>
+</html>
